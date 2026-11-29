@@ -124,6 +124,31 @@ def fit_catboost_es(model, Z_tr, y_tr, Z_es, y_es):
               early_stopping_rounds=ES_ROUNDS, use_best_model=True)
 
 
+# ---------------- Multi-Layer Perceptron (Member 3) ----------------
+from sklearn.neural_network import MLPClassifier
+
+def make_mlp(params, seed):
+    layers = params.get("hidden_layer_sizes", (128, 64))
+    if isinstance(layers, list):
+        layers = tuple(layers)
+    return MLPClassifier(
+        hidden_layer_sizes=layers,
+        activation=params.get("activation", "relu"),
+        alpha=params.get("alpha", 1e-4),
+        learning_rate_init=params.get("learning_rate_init", 1e-3),
+        max_iter=params.get("max_iter", 60),
+        early_stopping=True,
+        n_iter_no_change=10,
+        validation_fraction=0.1,
+        random_state=seed,
+    )
+
+MLP_SPACE = {
+    "hidden_layer_sizes": [(64,), (128,), (128, 64), (64, 32), (128, 64, 32)],
+    "alpha": loguniform(1e-5, 1e-1),
+    "learning_rate_init": loguniform(1e-4, 1e-2),
+}
+
 # name: (function, search space, needs scaling)
 MODELS = {
     "majority": (make_majority, None, False),
@@ -131,6 +156,7 @@ MODELS = {
     "rf": (make_rf, RF_SPACE, False),
     "lightgbm": (make_lightgbm, LIGHTGBM_SPACE, False),
     "catboost": (make_catboost, CATBOOST_SPACE, False),
+    "mlp": (make_mlp, MLP_SPACE, True),
 }
 
 # models that use early stopping: name -> function(model, Z_train, y_train, Z_stop, y_stop)

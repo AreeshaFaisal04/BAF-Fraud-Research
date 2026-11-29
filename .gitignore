@@ -10,3 +10,6 @@ paper/*.log
 paper/*.bbl
 paper/*.blg
 outputs/tables/test_scores_*.csv
+
+outputs/tables/test_scores_*.csv
+outputs/tables/m5_scores_*.csv
