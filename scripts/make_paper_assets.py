@@ -13,7 +13,7 @@ import pandas as pd
 
 from src.config import TAB_DIR
 from src import figures as figs
-from src.scores import NAMES
+NAMES = {"majority": "Majority class", "logreg": "Logistic regression", "rf": "Random forest", "lightgbm": "LightGBM", "catboost": "CatBoost", "mlp": "MLP"}
 
 OUT = ROOT / "paper" / "tables"
 OUT.mkdir(parents=True, exist_ok=True)

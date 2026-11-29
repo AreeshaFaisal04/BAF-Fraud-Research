@@ -1,0 +1,12 @@
+\begin{tabular}{lllllllll}
+\toprule
+model & CV Recall@5\%FPR & CV ROC-AUC & CV PR-AUC & CV F1 & Test M6 Recall@5\%FPR & Test M7 Recall@5\%FPR & Test M6-7 FPR & Test M6-7 ROC-AUC \\
+\midrule
+Majority class & 0.000 $\pm$ 0.000 & 0.500 $\pm$ 0.000 & 0.010 $\pm$ 0.001 & 0.000 $\pm$ 0.000 & 0.000 & 0.000 & 0.000 & 0.500 \\
+Logistic regression & 0.516 $\pm$ 0.020 & 0.887 $\pm$ 0.014 & 0.134 $\pm$ 0.018 & 0.161 $\pm$ 0.018 & 0.522 & 0.441 & 0.046 & 0.881 \\
+Random forest & 0.503 $\pm$ 0.022 & 0.881 $\pm$ 0.018 & 0.125 $\pm$ 0.018 & 0.157 $\pm$ 0.020 & 0.521 & 0.496 & 0.048 & 0.880 \\
+LightGBM & 0.550 $\pm$ 0.026 & 0.896 $\pm$ 0.017 & 0.160 $\pm$ 0.030 & 0.170 $\pm$ 0.021 & 0.568 & 0.575 & 0.055 & 0.895 \\
+CatBoost & 0.555 $\pm$ 0.026 & 0.898 $\pm$ 0.015 & 0.163 $\pm$ 0.029 & 0.172 $\pm$ 0.020 & 0.568 & 0.561 & 0.055 & 0.895 \\
+MLP & 0.517 $\pm$ 0.026 & 0.887 $\pm$ 0.017 & 0.139 $\pm$ 0.028 & 0.161 $\pm$ 0.022 & 0.538 & 0.549 & 0.057 & 0.886 \\
+\bottomrule
+\end{tabular}
