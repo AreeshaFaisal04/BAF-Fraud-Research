@@ -29,5 +29,9 @@ CatBoost & learning\_rate & log-unif. $[0.05, 0.3]$ & 0.0756 \\
  & l2\_leaf\_reg & log-unif. $[1, 30]$ & 1.06 \\
  & bagging\_temperature & uniform $[0, 1]$ & 0.808 \\
 \hline
+MLP & hidden\_layer\_sizes & \{(64,), (128,), (128, 64), (64, 32), (128, 64, 32)\} & (128,) \\
+ & alpha & log-unif. $[10^{-5}, 10^{-1}]$ & 0.00447 \\
+ & learning\_rate\_init & log-unif. $[10^{-4}, 10^{-2}]$ & 0.000708 \\
+\hline
 \end{tabular}
 \end{table}

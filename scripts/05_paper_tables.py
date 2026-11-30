@@ -53,11 +53,16 @@ RANGES = {
                  ("depth", "\\{4, 6, 8, 10\\}", "depth"),
                  ("l2\\_leaf\\_reg", "log-unif. $[1, 30]$", "l2_leaf_reg"),
                  ("bagging\\_temperature", "uniform $[0, 1]$", "bagging_temperature")],
+    "mlp": [("hidden\\_layer\\_sizes", "\\{(64,), (128,), (128, 64), (64, 32), (128, 64, 32)\\}", "hidden_layer_sizes"),
+            ("alpha", "log-unif. $[10^{-5}, 10^{-1}]$", "alpha"),
+            ("learning\\_rate\\_init", "log-unif. $[10^{-4}, 10^{-2}]$", "learning_rate_init")],
 }
-NAMES = {"logreg": "Log. reg.", "rf": "Rand. forest", "lightgbm": "LightGBM", "catboost": "CatBoost"}
+NAMES = {"logreg": "Log. reg.", "rf": "Rand. forest", "lightgbm": "LightGBM", "catboost": "CatBoost", "mlp": "MLP"}
 
 
 def fmt(v):
+    if isinstance(v, list):
+        return "(" + ", ".join(str(x) for x in v) + (",)" if len(v) == 1 else ")")
     if isinstance(v, float):
         return f"{v:.3g}" if v < 1 else f"{v:.2f}"
     return esc(v)
