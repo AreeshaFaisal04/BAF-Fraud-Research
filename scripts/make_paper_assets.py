@@ -40,10 +40,11 @@ for f in sorted(TAB_DIR.glob("ablation_*.csv")):
     m = f.stem.replace("ablation_", "")
     a = pd.read_csv(f)
     t = a[["ablation", "n_features", "recall_mean", "recall_std", "delta_recall"]].copy()
+    t["ablation"] = t["ablation"].str.replace("_", " ")   # a raw "_" breaks LaTeX text mode (e.g. "email_phone")
     t["Recall@5%FPR"] = t.apply(lambda r: f"{r.recall_mean:.3f} $\\pm$ {r.recall_std:.3f}", axis=1)
     t["Delta"] = t["delta_recall"].map(lambda v: f"{v:+.3f}")
     t = t[["ablation", "n_features", "Recall@5%FPR", "Delta"]]
-    t.columns = ["Configuration", "#Features", "Recall@5%FPR", "Delta"]
+    t.columns = ["Configuration", "No. features", "Recall@5%FPR", "Delta"]   # a raw "#" breaks LaTeX
     (OUT / f"ablation_table_{m}.tex").write_text(t.to_latex(index=False).replace("%", r"\%"))
     print("written", OUT / f"ablation_table_{m}.tex")
 

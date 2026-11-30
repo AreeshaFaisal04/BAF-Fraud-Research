@@ -1,0 +1,23 @@
+% ---------------------------------------------------------------------------
+% Section VIII - Discussion (headings only: write the text yourself)
+% ---------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Answers to the Research Questions}
+% TODO: RQ1, RQ2, RQ3 - one short paragraph each, in the wording of the Introduction.
+
+\subsection{Comparison with Published Results}
+% TODO: compare with the BAF paper (Jesus et al. 2022) and with the studies in the related-work table.
+%       Note the differences in protocol (threshold set on month 5 here; on the test period in the BAF paper).
+
+\subsection{Practical Meaning}
+% TODO: what does the fraud/fairness trade-off mean for a bank? (older-group recall vs FPR parity)
+
+\subsection{Threats to Validity}
+% TODO, at least:
+% - the CV mean +- std belongs to the configuration chosen on those same folds (mild selection effect);
+% - models are fitted on months 0-4 (not 0-5) because month 5 sets the threshold;
+% - one synthetic dataset (Base variant), one age split, customer_age is also a model input;
+% - small older-group fraud count in the test months (about 359 cases), see the bootstrap intervals;
+% - MLP month-7 recall is unstable across seeds (seed_stability.csv).

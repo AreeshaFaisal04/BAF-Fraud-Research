@@ -39,9 +39,18 @@ python scripts/03_final_test.py --model lightgbm
 python scripts/02_tune_cv.py --model catboost
 python scripts/03_final_test.py --model catboost
 
+# Member 3 model (MLP)
+python scripts/02_tune_cv.py --model mlp
+python scripts/03_final_test.py --model mlp
+
 python scripts/04_results_table.py
 python scripts/05_paper_tables.py
+python scripts/make_paper_assets.py     # fairness / ablation LaTeX tables + two figures from the saved csv files
 ```
+
+The fairness audit, ablation, SHAP, error analysis and the figures that need test scores are produced by
+`notebooks/Member3_BAF_MLP_Fairness_SHAP_executed.ipynb` (stand-alone, needs only `Base.csv`). Its outputs are
+already committed in `outputs/tables/` and `outputs/figures/`, so `make_paper_assets.py` can rebuild the paper tables without the data.
 
 or step by step for one model:
 

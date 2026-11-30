@@ -1,0 +1,57 @@
+% ---------------------------------------------------------------------------
+% Section V - Results (scaffold: tables and figures wired in, text still to be written)
+% All numbers come from outputs/tables/*.csv via scripts/04_results_table.py.
+% Captions below are drafts: reword them in your own words.
+% ---------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+% TODO (write yourself): one paragraph per research question, using Table~\ref{tab:results}.
+% RQ1: compare the mean +- std of every model; call a model better only if its lead exceeds the
+%      fold std (outputs/tables/rq1_lead_vs_std.csv). Refer to the box plot (Fig.~\ref{fig:cvbox}).
+% RQ2: CV vs test months 6 and 7, and the realised FPR at the month-5 threshold
+%      (outputs/tables/rq2_drift.csv). Refer to Fig.~\ref{fig:learning}.
+% Also mention seed stability (outputs/tables/seed_stability.csv).
+
+\begin{table*}[!t]
+\centering
+\caption{Mean $\pm$ std over the five validation folds (months 1--5) and test results on months 6--7 with the threshold fixed at 5\% FPR on month 5.}
+\label{tab:results}
+\footnotesize
+\resizebox{\textwidth}{!}{\input{tables/results_table.tex}}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cv_boxplots.pdf}
+\caption{Fold-by-fold Recall@5\%FPR on the five validation folds for each model.}
+\label{fig:cvbox}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/roc_pr_test.pdf}
+\caption{ROC and precision--recall curves of the models on the test months 6--7.}
+\label{fig:rocpr}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/learning_curve_months.pdf}
+\caption{Recall@5\%FPR as the number of training months grows (forward-chaining folds).}
+\label{fig:learning}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/confusion_matrices.pdf}
+\caption{Confusion matrices on the test months at the month-5 threshold.}
+\label{fig:confusion}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/feature_importance_catboost.pdf}
+\caption{Feature importance of the CatBoost model.}
+\label{fig:featimp}
+\end{figure}

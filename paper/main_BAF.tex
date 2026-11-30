@@ -5,6 +5,7 @@
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{array}
+\usepackage{booktabs}
 \usepackage{url}
 \providecommand{\tbd}[1]{{\color{red}#1}}   % red = number still to be filled from the Colab run
 \providecommand{\xfigwd}{0pt}                 % needed by ieeeaccess.cls when plain figure environments are used
@@ -59,25 +60,13 @@ Member 3: related work on algorithmic fairness.
 \input{sec3_dataset}
 \input{sec4_methodology}
 
-% ---------------- Member 2 ----------------
-\section{Results}
-\label{sec:results}
-Member 2: main results table (mean $\pm$ std), box plot, recall at 5\% FPR per model and per month,
-ROC/PR curves, confusion matrix, learning curves, feature importance.
-\input{tables/member1_results.tex}
+% ---------------- Results (Member 2; tables and figures wired in) ----------------
+\input{sec5_results}
 
 % ---------------- Member 3 ----------------
-\section{Fairness Analysis}
-\label{sec:fairness}
-Member 3: false positive rate ratio between age groups and the cost of the two corrections.
-
-\section{Ablation and Error Analysis}
-\label{sec:ablation}
-Member 3: ablation over feature groups and preprocessing steps; missed fraud cases.
-
-\section{Discussion}
-\label{sec:discussion}
-Member 3: answers to RQ1--RQ3, comparison with published results, practical meaning, threats to validity.
+\input{sec6_fairness}
+\input{sec7_ablation_errors}
+\input{sec8_discussion}
 
 % ---------------- Member 2 ----------------
 \section{Conclusion and Future Work}
@@ -86,9 +75,10 @@ Member 2: findings and two or three next steps.
 
 % ---------------- joint ----------------
 \section*{Declarations}
-\textit{Author contributions (CRediT):} to be added.\\
+\textit{Author contributions (CRediT):} \tbd{Add each author's CRediT roles (e.g. conceptualization, software, formal analysis, writing--original draft).}\\
 \textit{Data and code availability:} The BAF dataset is available from Kaggle under the CC BY-NC-ND 4.0
-licence. Our code is available at \url{https://github.com/XXXX}.\\
+licence. Our code is available at \url{https://github.com/AreeshaFaisal04/BAF-Fraud-Research}.\\
+\textit{AI use declaration:} \tbd{State which AI tools were used, for what, and what you changed afterwards. Write this yourself; it must match what you actually did.}\\
 \textit{Conflict of interest:} The authors declare no conflict of interest.
 
 \bibliographystyle{IEEEtran}
