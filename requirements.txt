@@ -8,3 +8,7 @@ pyarrow
 tabulate
 lightgbm==4.6.0
 catboost==1.2.10
+# used by the Member 3 notebook and scripts/make_paper_assets.py (not pinned)
+shap
+jinja2
+seaborn

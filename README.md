@@ -54,7 +54,7 @@ python scripts/05_paper_tables.py              # LaTeX tables for the paper
 python scripts/pipeline_diagram.py             # pipeline figure
 ```
 
-Valid model names: `majority`, `logreg`, `rf`, `lightgbm`, `catboost` (and `mlp` once Member 3 has added it).
+Valid model names: `majority`, `logreg`, `rf`, `lightgbm`, `catboost`, `mlp`.
 
 The results table is written to `outputs/tables/results_table.md` (and `.csv`, `.tex`). Random forest tuning is the slowest step (100 fits); `02_tune_cv.py` prints the time of every trial.
 
@@ -90,7 +90,51 @@ Notes:
 - On the test months the boosted models keep their recall in month 7 (0.575 / 0.561), while logistic regression and the random forest drop. ROC-AUC does not fall in month 7 for any model, so the drop of the baselines mostly reflects the month-5 threshold drifting (their FPR falls to 3.4-3.9%), not worse ranking.
 - The boosted models reach an FPR of 6.1-6.2% in month 6 and 4.8% in month 7. The slightly higher FPR in month 6 may explain part of their recall gap there.
 
-<!-- Results (Member 3 models: MLP, fairness, ablation) to be added by Member 3 -->
+## Results (Member 3: MLP, fairness, ablation, error analysis)
+
+**MLP.** scikit-learn `MLPClassifier` (ReLU, Adam, at most 60 epochs, early stopping on a random 10% of the training rows) on the same one-hot encoded, scaled inputs as the other models. Same folds, metric and 20-trial random search; search space: hidden layers {(64,), (128,), (128,64), (64,32), (128,64,32)}, `alpha` log-uniform in [1e-5, 1e-1], initial learning rate log-uniform in [1e-4, 1e-2]. Best trial: hidden layers (128,), `alpha` 0.0045, learning rate 0.00071 (`outputs/tables/best_params_mlp.json`, all trials in `cv_trials_mlp.csv`). Reproduce with `python scripts/02_tune_cv.py --model mlp` and `python scripts/03_final_test.py --model mlp`, or run the notebook below (Google Colab, about 1.5-2 hours including the fairness, ablation and SHAP parts).
+
+| model | CV Recall@5%FPR | CV ROC-AUC | CV PR-AUC | CV F1 | Test M6 Recall@5%FPR | Test M7 Recall@5%FPR | Test M6-7 FPR | Test M6-7 ROC-AUC |
+|:--|:--|:--|:--|:--|--:|--:|--:|--:|
+| MLP | 0.517 ± 0.026 | 0.887 ± 0.017 | 0.139 ± 0.028 | 0.161 ± 0.022 | 0.538 | 0.549 | 0.057 | 0.886 |
+
+Notes:
+
+- The MLP is level with logistic regression (0.516) and random forest (0.503) in mean CV recall; CatBoost leads it by 0.038 and LightGBM by 0.033, both larger than the fold std (`outputs/tables/rq1_lead_vs_std.csv`).
+- Re-fitting the final model with 5 different seeds gives test recall 0.527 ± 0.011 (month 6) and 0.504 ± 0.051 (month 7) for the MLP, and 0.570 ± 0.004 and 0.565 ± 0.013 for CatBoost (`seed_stability.csv`), so the MLP's month-7 number is not stable.
+- Fixed at the month-5 threshold, the MLP's FPR is 5.9% in month 6 and 5.5% in month 7 (`rq2_drift.csv`).
+
+**Fairness (age > 50 vs age <= 50), test months 6-7, threshold at 5% FPR fixed on month 5.** The correction uses one threshold per age group, chosen on month 5 only and then applied unchanged to months 6-7. In the test months the older group has 8,103 applications (about 359 fraud cases) and the younger group 196,908 (about 2,519).
+
+| model | stage | overall recall | older recall | younger recall | older FPR | younger FPR | FPR ratio |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| CatBoost | global threshold | 0.564 | 0.749 | 0.538 | 16.5% | 5.1% | 3.25 |
+| CatBoost | group thresholds | 0.554 | 0.504 | 0.561 | 5.4% | 5.6% | 0.95 |
+| MLP | global threshold | 0.543 | 0.749 | 0.514 | 16.0% | 5.3% | 3.01 |
+| MLP | group thresholds | 0.526 | 0.482 | 0.532 | 5.4% | 5.8% | 0.93 |
+
+Notes:
+
+- 95% bootstrap intervals for CatBoost (test rows resampled, thresholds kept fixed): FPR ratio 3.25 [3.09, 3.42] before and 0.954 [0.874, 1.047] after; change in overall recall -0.0104 [-0.0186, -0.0022]; change in older-group recall -0.2451 [-0.2877, -0.1997] (`fairness_bootstrap_catboost.csv`).
+- Because the thresholds come from month 5, the group FPRs in the test months are close to, but not exactly, 5%.
+- `customer_age` is an input feature of the models.
+
+**Ablation (5 validation folds, change in mean CV recall against the full model; `beyond std` = larger than the fold std of the full model).**
+
+| removed | MLP | CatBoost |
+|:--|--:|--:|
+| (full model) | 0.517 ± 0.026 | 0.555 ± 0.026 |
+| applicant | -0.066 (beyond std) | -0.053 (beyond std) |
+| device and session | -0.062 (beyond std) | -0.058 (beyond std) |
+| credit and banking | -0.056 (beyond std) | -0.040 (beyond std) |
+| email and phone | -0.050 (beyond std) | -0.052 (beyond std) |
+| address | -0.019 | -0.020 |
+| velocity | -0.003 | -0.010 |
+| missing-value indicators | -0.012 | +0.004 |
+
+**Error analysis and SHAP.** `outputs/tables/error_examples_catboost.csv` lists 18 real test applications that CatBoost gets wrong at the month-5 threshold (6 confident false alarms, 6 confident misses, 6 borderline misses) and `error_profile_catboost.csv` compares the feature medians of missed fraud, caught fraud and normal applications. SHAP importances with real feature names are in `shap_importance_catboost.csv` and `shap_importance_mlp.csv` (CatBoost values are in log-odds, MLP values in probability, so magnitudes are not comparable). Figures are in `outputs/figures/` (copied to `paper/figures/`).
+
+Files: `notebooks/Member3_BAF_MLP_Fairness_SHAP_executed.ipynb` (the executed run), `src/scores.py`, `src/fairness.py`, `src/ablation.py`, `src/diagnostics.py`, `src/error_analysis.py`, `src/figures.py`. LaTeX tables and two figures can be re-created from the saved csv files with `python scripts/make_paper_assets.py` (needs `jinja2`).
 
 ## Repository layout
 
@@ -104,8 +148,17 @@ src/
   models.py      model factories + search spaces (add new models here); early-stopping fit functions
   experiment.py  CV, random search, final test (supports early stopping on month 5)
   plotstyle.py   shared figure style
+  scores.py      scores of a final model on month 5 and months 6-7 (cached csv)          (Member 3)
+  fairness.py    age-group audit, month-5 group thresholds, bootstrap intervals          (Member 3)
+  ablation.py    feature-group / missing-indicator ablation                              (Member 3)
+  diagnostics.py SHAP with feature names                                                 (Member 3)
+  error_analysis.py  real misclassified cases and error rates                            (Member 3)
+  figures.py     box plot, learning curve, ROC/PR, confusion matrices, fairness, ablation (Member 3)
 scripts/
   01_eda.py, 02_tune_cv.py, 03_final_test.py, 04_results_table.py, 05_paper_tables.py, pipeline_diagram.py
+  make_paper_assets.py   LaTeX tables and two figures from the saved csv files
+notebooks/
+  Member3_BAF_MLP_Fairness_SHAP_executed.ipynb   MLP tuning, fairness, ablation, SHAP, error cases (with outputs)
 outputs/
   tables/        CSV/JSON results (committed, small)
   figures/       PDF/PNG figures
